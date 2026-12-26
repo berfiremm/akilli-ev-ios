@@ -1,0 +1,44 @@
+name: iPhone uygulamasi
+on: workflow_dispatch
+jobs:
+  derle:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Derle
+        run: |
+          mkdir -p Payload/AkilliEv.app
+          cat > Baslat.swift <<'EOF'
+          import SwiftUI
+          @main
+          struct AkilliEvApp: App {
+              var body: some Scene { WindowGroup { ContentView() } }
+          }
+          EOF
+          cat > Payload/AkilliEv.app/Info.plist <<'EOF'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>CFBundleExecutable</key><string>AkilliEv</string>
+            <key>CFBundleIdentifier</key><string>com.akilliev.proje</string>
+            <key>CFBundleName</key><string>AkilliEv</string>
+            <key>CFBundleDisplayName</key><string>Akıllı Ev</string>
+            <key>CFBundlePackageType</key><string>APPL</string>
+            <key>CFBundleShortVersionString</key><string>1.0</string>
+            <key>CFBundleVersion</key><string>1</string>
+            <key>CFBundleSupportedPlatforms</key><array><string>iPhoneOS</string></array>
+            <key>MinimumOSVersion</key><string>16.0</string>
+            <key>LSRequiresIPhoneOS</key><true/>
+            <key>UIDeviceFamily</key><array><integer>1</integer></array>
+            <key>UILaunchScreen</key><dict/>
+            <key>NSBluetoothAlwaysUsageDescription</key><string>Akıllı ev kartına bağlanmak için</string>
+          </dict>
+          </plist>
+          EOF
+          xcrun -sdk iphoneos swiftc -target arm64-apple-ios16.0 -O -parse-as-library Baslat.swift ContentView.swift -o Payload/AkilliEv.app/AkilliEv
+          zip -r AkilliEv.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AkilliEv
+          path: AkilliEv.ipa
