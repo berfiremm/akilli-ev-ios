@@ -2,12 +2,17 @@ name: iPhone uygulamasi
 on: workflow_dispatch
 jobs:
   derle:
-    runs-on: macos-15-intel
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [macos-26-intel, macos-15-intel, macos-26, macos-15]
+    runs-on: ${{ matrix.mac }}
     steps:
       - uses: actions/checkout@v4
       - name: Derle
         run: |
           mkdir -p Payload/AkilliEv.app
+          KOD=$(find . -name ContentView.swift | head -n 1)
           cat > Baslat.swift <<'EOF'
           import SwiftUI
           @main
@@ -36,9 +41,9 @@ jobs:
           </dict>
           </plist>
           EOF
-          xcrun -sdk iphoneos swiftc -target arm64-apple-ios16.0 -O -parse-as-library Baslat.swift ContentView.swift -o Payload/AkilliEv.app/AkilliEv
+          xcrun -sdk iphoneos swiftc -target arm64-apple-ios16.0 -O -parse-as-library Baslat.swift "$KOD" -o Payload/AkilliEv.app/AkilliEv
           zip -r AkilliEv.ipa Payload
       - uses: actions/upload-artifact@v4
         with:
-          name: AkilliEv
+          name: AkilliEv-${{ matrix.mac }}
           path: AkilliEv.ipa
