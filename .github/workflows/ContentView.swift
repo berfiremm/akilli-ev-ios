@@ -9,6 +9,7 @@ final class EvBluetooth: NSObject, ObservableObject, CBCentralManagerDelegate, C
     @Published var sicaklik: Int?
     @Published var kapiAcik = false
     @Published var pencereAcik = false
+    @Published var kombiAcik = false
     @Published var isiklar = [false, false, false] // salon, yatak, koridor
 
     private var merkez: CBCentralManager!
@@ -92,6 +93,7 @@ final class EvBluetooth: NSObject, ObservableObject, CBCentralManagerDelegate, C
         sicaklik = nil
         kapiAcik = false
         pencereAcik = false
+        kombiAcik = false
         isiklar = [false, false, false]
         bulunanlar = []
         durum = mesaj
@@ -125,7 +127,7 @@ final class EvBluetooth: NSObject, ObservableObject, CBCentralManagerDelegate, C
         }
     }
 
-    // Beklenen satir: SIC:24,K:0,P:1
+    // Beklenen satir: SIC:24,K:0,P:1,L:100,B:1
     private func coz(_ satir: String) {
         for parca in satir.trimmingCharacters(in: .whitespacesAndNewlines).split(separator: ",") {
             let ikili = parca.split(separator: ":")
@@ -135,6 +137,7 @@ final class EvBluetooth: NSObject, ObservableObject, CBCentralManagerDelegate, C
             case "SIC": sicaklik = Int(deger)
             case "K": kapiAcik = deger == "1"
             case "P": pencereAcik = deger == "1"
+            case "B": kombiAcik = deger == "1"
             case "L": if deger.count == 3 { isiklar = deger.map { $0 == "1" } }
             default: break
             }
@@ -161,9 +164,18 @@ struct ContentView: View {
                         }
                     }
                 }
-                Section("Oda Sıcaklığı") {
+                Section("Oda Sıcaklığı & Kombi") {
                     Text(ev.sicaklik.map { "\($0) °C" } ?? "-- °C")
                         .font(.system(size: 44, weight: .bold))
+                    HStack {
+                        Image(systemName: ev.kombiAcik ? "flame.fill" : "flame")
+                            .foregroundColor(ev.kombiAcik ? .orange : .gray)
+                        Text("Kombi")
+                        Spacer()
+                        Text(!ev.bagli ? "--" : ev.kombiAcik ? "AÇIK" : "KAPALI")
+                            .bold()
+                            .foregroundColor(!ev.bagli ? .secondary : ev.kombiAcik ? .orange : .secondary)
+                    }
                 }
                 Section("Güvenlik") {
                     guvenlik("Ön Kapı", ev.kapiAcik)
@@ -200,3 +212,4 @@ struct ContentView: View {
         .listRowBackground(!ev.bagli ? Color(.secondarySystemGroupedBackground) : acik ? Color.red : Color.green)
     }
 }
+
