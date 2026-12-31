@@ -59,6 +59,15 @@ final class EvBluetooth: NSObject, ObservableObject, CBCentralManagerDelegate, C
         gonder(ac ? "A" : "K")
     }
 
+    func kombiDegistir() {
+        kombiAcik.toggle()
+        gonder(kombiAcik ? "7" : "8")
+    }
+
+    func kombiOto() {
+        gonder("9")
+    }
+
     func centralManagerDidUpdateState(_ central: CBCentralManager) {
         if central.state == .poweredOn {
             durum = "Hazır"
@@ -167,15 +176,20 @@ struct ContentView: View {
                 Section("Oda Sıcaklığı & Kombi") {
                     Text(ev.sicaklik.map { "\($0) °C" } ?? "-- °C")
                         .font(.system(size: 44, weight: .bold))
-                    HStack {
-                        Image(systemName: ev.kombiAcik ? "flame.fill" : "flame")
-                            .foregroundColor(ev.kombiAcik ? .orange : .gray)
-                        Text("Kombi")
-                        Spacer()
-                        Text(!ev.bagli ? "--" : ev.kombiAcik ? "AÇIK" : "KAPALI")
-                            .bold()
-                            .foregroundColor(!ev.bagli ? .secondary : ev.kombiAcik ? .orange : .secondary)
+                    Button { ev.kombiDegistir() } label: {
+                        HStack {
+                            Image(systemName: ev.kombiAcik ? "flame.fill" : "flame")
+                                .foregroundColor(ev.kombiAcik ? .orange : .gray)
+                            Text("Kombi").foregroundColor(.primary)
+                            Spacer()
+                            Text(!ev.bagli ? "--" : ev.kombiAcik ? "AÇIK" : "KAPALI")
+                                .bold()
+                                .foregroundColor(!ev.bagli ? .secondary : ev.kombiAcik ? .orange : .secondary)
+                        }
                     }
+                    .disabled(!ev.bagli)
+                    Button("Otomatik Moda Al (≤ 30 °C)") { ev.kombiOto() }
+                        .disabled(!ev.bagli)
                 }
                 Section("Güvenlik") {
                     guvenlik("Ön Kapı", ev.kapiAcik)
